@@ -45,12 +45,16 @@ test("scan list: one entry per SSID, the strongest; hidden skipped; escaped colo
     ])
 })
 
-// Current behaviour, kept as is by #142 (no behaviour change in the stack):
-// a stronger access point of the same SSID listed *after* the one in use
-// replaces it, so a mesh network can show as "not connected".
-test("scan list: a later, stronger AP of the network in use replaces it (known issue)", () => {
+// A mesh or 2.4/5 GHz pair lists one SSID several times: keep the strongest
+// signal and the in-use flag whichever access point comes first (#153).
+test("scan list: a later, stronger AP of the network in use keeps it in use", () => {
     assert.deepEqual(N.parseWifiList("*:Home:62:WPA2\n :Home:90:WPA2\n"),
-                     [{ ssid: "Home", signal: 90, secured: true, inUse: false }])
+                     [{ ssid: "Home", signal: 90, secured: true, inUse: true }])
+})
+
+test("scan list: an in-use AP listed after a stronger one keeps the strongest signal", () => {
+    assert.deepEqual(N.parseWifiList(" :Home:90:WPA2\n*:Home:62:WPA2\n"),
+                     [{ ssid: "Home", signal: 90, secured: true, inUse: true }])
 })
 
 test("wireguard connections: only wireguard, sorted, escaped colons", () => {
