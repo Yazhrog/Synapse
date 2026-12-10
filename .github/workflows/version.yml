@@ -2,7 +2,9 @@ name: Version
 
 # VERSION is the single source of the version (.github/scripts/version.sh).
 # A PR into main must bump it; once it lands on main, vX.Y.Z is tagged and a
-# draft release with generated notes waits to be filled in and published.
+# draft release is opened: Summary and Upgrading from the release PR's body,
+# the generated notes below them, and its link posted on the release PR. It is
+# never published here: the owner reviews and publishes it.
 
 on:
   pull_request:
@@ -29,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     concurrency:
       group: version-release
     steps:

@@ -1,58 +1,77 @@
 name: Roadmap
 
-# In progress = its PR is a draft; In review = its PR is ready for review;
-# Done = merged into dev (issue stays open); Closed = released to main.
-# See .github/scripts/roadmap.sh. ROADMAP_TOKEN is a classic PAT (repo +
-# project): GITHUB_TOKEN can't edit a project owned by a user account.
+# Recomputes the Synapse Roadmap board from facts on every change and nightly
+# (.github/scripts/roadmap.sh reconcile): In progress = a draft PR closes the
+# issue; In review = a ready PR does; Done = merged into dev, issue still open;
+# Closed = released in a v* tag; anything else Backlog. PR cards are removed.
+# ROADMAP_TOKEN is a classic PAT (repo + project): GITHUB_TOKEN can't edit a
+# project owned by a user account. A failed run, or a token about to expire,
+# opens (or comments on) the "Roadmap automation needs attention" issue.
 
 on:
   push:
     branches: [dev, main]
   # Any base branch: a stacked PR is based on the layer below it.
   pull_request:
-    types: [opened, reopened, edited, ready_for_review, converted_to_draft]
+    types: [opened, reopened, edited, ready_for_review, converted_to_draft, closed]
+  issues:
+    types: [opened, reopened]
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Only list the Done issues that would be closed"
+        description: "Only list what would change"
         type: boolean
         default: true
 
+# Every run recomputes the whole board, so a newer pending run may replace an older one.
 concurrency:
-  group: roadmap-${{ github.event.pull_request.number || github.ref }}
+  group: roadmap
   cancel-in-progress: false
 
 permissions:
   contents: read
 
-env:
-  GH_TOKEN: ${{ secrets.ROADMAP_TOKEN }}
-  PROJECT_NUMBER: 1
-
 jobs:
-  status:
+  reconcile:
     # Same-repo PRs only: a fork's PR gets no secrets.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    outputs:
+      token_expiring: ${{ steps.reconcile.outputs.token_expiring }}
     steps:
       - uses: actions/checkout@v4
-      - name: Move the issues this PR closes to In progress / In review
-        run: .github/scripts/roadmap.sh status "${{ github.event.pull_request.number }}"
-
-  done:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Move the issues closed by this push's PRs to Done
-        run: .github/scripts/roadmap.sh done "${{ github.event.before }}" "${{ github.sha }}"
-
-  close:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Close every open Done issue
+        with:
+          fetch-depth: 0
+      - name: Reconcile the board
+        id: reconcile
         env:
+          GH_TOKEN: ${{ secrets.ROADMAP_TOKEN }}
+          PROJECT_NUMBER: 1
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
-        run: .github/scripts/roadmap.sh close "${{ github.event_name == 'push' && github.sha || '' }}"
+        run: .github/scripts/roadmap.sh reconcile
+
+  alert:
+    needs: reconcile
+    if: always() && (needs.reconcile.result == 'failure' || (github.event_name == 'schedule' && needs.reconcile.outputs.token_expiring != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      EXPIRES: ${{ needs.reconcile.outputs.token_expiring }}
+    steps:
+      - name: Open or comment on the alert issue
+        run: |
+          title="Roadmap automation needs attention"
+          if [[ -n "$EXPIRES" ]]; then
+            body="\`ROADMAP_TOKEN\` expires on $EXPIRES. Create a new classic token (\`repo\` + \`project\`) and update the secret. Run: $RUN_URL"
+          else
+            body="The Roadmap workflow failed, so the board may be out of step until the next run succeeds. Run: $RUN_URL"
+          fi
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title |
+                jq -r --arg t "$title" '[.[] | select(.title == $t)][0].number // empty')
+          if [[ -n "$n" ]]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
