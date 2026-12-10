@@ -36,8 +36,8 @@ function parseConnectivity(out) {
 }
 
 // `nmcli -t -f IN-USE,SIGNAL... ` scan list (IN-USE:SSID:SIGNAL:SECURITY) →
-// [{ ssid, signal, secured, inUse }], one entry per SSID (the one in use,
-// else the strongest), hidden networks ("" / "--") left out, in nmcli's order.
+// [{ ssid, signal, secured, inUse }], one entry per SSID (the strongest signal,
+// in use if any of its access points is), hidden networks ("" / "--") left out, in nmcli's order.
 function parseWifiList(out) {
     const nets = []
     for (const raw of String(out).split("\n")) {
@@ -61,7 +61,12 @@ function parseWifiList(out) {
         const i = nets.findIndex(n => n.ssid === ssid)
         const net = { ssid: ssid, signal: signal, secured: secured, inUse: inUse }
         if (i < 0) nets.push(net)
-        else if (inUse || signal > nets[i].signal) nets[i] = net
+        else {
+            const prev = nets[i]
+            const best = signal > prev.signal ? net : prev
+            nets[i] = { ssid: ssid, signal: best.signal, secured: best.secured,
+                        inUse: prev.inUse || inUse }
+        }
     }
     return nets
 }
