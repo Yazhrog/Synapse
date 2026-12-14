@@ -8,7 +8,8 @@ import qs.src.theme
 // animated rectangle (so the content appears to grow out of the frame) and
 // fading with it. Contents are created on this screen the first time they
 // open here, then kept; a content that declares `surface` / `screenName`
-// gets them. The scope gets keyboard focus while one is open; Escape closes
+// gets them. Contents are written at scale 1 and drawn with the surface's
+// localScale (a transform, see the Loader). The scope gets keyboard focus while one is open; Escape closes
 // the popup from anywhere inside.
 //
 // Lifecycle (SurfaceState): on `opening` here, once the compositor has given
@@ -44,9 +45,16 @@ FocusScope {
             opacity: host.surface.openContent === spec.key ? 1 : 0
             Behavior on opacity { Fade {} }
 
+            // place() is in screen pixels; the content is laid out at scale 1
+            // in that rect divided by the scale, then drawn scaled (#79).
             Loader {
                 readonly property rect p: regionClip.spec.place(host.surface, regionClip.width, regionClip.height)
-                x: p.x; y: p.y; width: p.width; height: p.height
+                readonly property real s: host.surface.localScale
+                x: p.x; y: p.y
+                width:  Math.round(p.width / s)
+                height: Math.round(p.height / s)
+                scale:  s
+                transformOrigin: Item.TopLeft
                 active:          !!host._loaded[regionClip.spec.key]
                 sourceComponent: regionClip.spec.component
                 onLoaded: {

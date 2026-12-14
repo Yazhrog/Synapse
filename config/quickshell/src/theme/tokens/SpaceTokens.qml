@@ -2,7 +2,8 @@ import QtQuick
 
 // SpaceTokens — Theme.space (ARCHITECTURE.md §5.12): the spacing scale for
 // margins, paddings and spacings. Literal spacings move here in v0.8.0's
-// per-area passes (decision D1), where content scaling (#79) multiplies them.
+// per-area passes (decision D1). Values are at scale 1: the surface draws
+// contents with a transform (#79), so never multiply them in a view.
 //
 // Instantiated by Theme only.
 QtObject {

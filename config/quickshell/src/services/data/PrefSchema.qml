@@ -21,12 +21,12 @@ Singleton {
             description: "Looks for new commits on origin/main 30s after login."
         },
         // Dynamic Surface scale: "off" (1.0), "auto" (screen height / 1080) or
-        // a fixed factor such as "1.25". Off by default: only the frame and
-        // region sizes scale yet, not the popup contents.
+        // a fixed factor such as "1.25". The frame, the bar and the popups
+        // scale (#79); off by default until every area is checked (#84).
         surfaceScale: {
             default: "off", type: "string",
             label: "Surface scale",
-            description: "Scales the frame and popup sizes. Popup contents don't scale yet.",
+            description: "Scales the frame, the bar and the popups.",
             options: [{ value: "off", label: "Off" }, { value: "auto", label: "Auto" },
                       { value: "1.25", label: "125%" }, { value: "1.5", label: "150%" }]
         },

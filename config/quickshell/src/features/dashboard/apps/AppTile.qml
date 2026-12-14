@@ -8,6 +8,8 @@ Rectangle {
     id: card
     property var  app:      ({ name: "", icon: "", pinned: false })
     property bool selected: false
+    // Scale the tile is drawn at (the surface's transform): the icon decodes at it
+    property real pixelScale: 1
     signal hoverEntered()
     signal launched()
     signal pinToggled()
@@ -68,8 +70,8 @@ Rectangle {
                 }
                 fillMode:          Image.PreserveAspectFit
                 smooth:            true
-                sourceSize.width:  28
-                sourceSize.height: 28
+                sourceSize.width:  Math.ceil(28 * card.pixelScale)
+                sourceSize.height: Math.ceil(28 * card.pixelScale)
             }
 
             // Letter fallback

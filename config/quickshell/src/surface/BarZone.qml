@@ -3,13 +3,19 @@ import qs.src.services.data
 // BarZone — one zone of the bar: its widgets (BarWidgetSpec, from
 // features/bar/BarWidgets.qml via the manifest) in a Row, in
 // Prefs.data.barLayout's order for the zone, else by defaultOrder.
-// Widgets get `localScale` if they declare it.
+// The zone is laid out at scale 1 and drawn with localScale (a transform
+// around transformOrigin, #79): widgets never multiply their own sizes.
+// `scaledWidth` is its width on screen. Widgets still get `localScale` if
+// they declare it (e.g. for an image's sourceSize).
 Row {
     id: zoneRow
 
     required property string zone
     property var  widgets:    []
     property real localScale: 1.0
+    readonly property real scaledWidth: Math.ceil(implicitWidth * localScale)
+
+    scale: localScale
 
     readonly property var ordered: {
         const mine = Array.from(widgets).filter(w => w.zone === zone)

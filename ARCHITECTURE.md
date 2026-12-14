@@ -427,8 +427,8 @@ A strategy is a small QML object chosen by a pref, so adding an implementation n
 | Group | Examples | Replaces | Fed by |
 |---|---|---|---|
 | `Theme.color` | `background`, `surface`, `surfaceRaised`, `accent`, `text`, `textMuted`, `border`, `danger`, `warning`, `success`; **state layers** `hairline`, `fillSubtle`, `fillHover`, `fillPressed`; `scrim` (fixed black); `alpha(c, a)` | `Colors`, the 648 `Qt.rgba(1,1,1,a)` | `ColorSource` (§5.11) |
-| `Theme.font` | families `ui`, `mono`, `icon`; sizes `caption` 9, `small` 10, `body` 11, `bodyLarge` 12, `title` 13, `display` …; weights | 349 `pixelSize`, 33 `font.family` | #104 (families), #79 (scale) |
-| `Theme.space` | `xxs` 2, `xs` 4, `sm` 6, `md` 8, `lg` 12, `xl` 16, `xxl` 24 | literal margins/spacings | #79 |
+| `Theme.font` | families `ui`, `mono`, `icon`; sizes `caption` 9, `small` 10, `body` 11, `bodyLarge` 12, `title` 13, `display` …; weights | 349 `pixelSize`, 33 `font.family` | #104 (families) |
+| `Theme.space` | `xxs` 2, `xs` 4, `sm` 6, `md` 8, `lg` 12, `xl` 16, `xxl` 24 | literal margins/spacings | fixed |
 | `Theme.radius` | `sm` 4, `md` 6, `lg` 8, `card` (= corner pref), `notch` | `cornerRadius`, literals | prefs |
 | `Theme.motion` | durations `instant` 80, `fast` 150, `normal` 200, `slow` 320; curves `standard`, `emphasized`, `overshoot`; `Anim` / `Fade` components | 323 literal durations, `animDuration` | F3d (speed, style) |
 | `Theme.frame` | frame and region sizes (today's `Metrics`), `barStyle`, `borderWidth`, `opacity` | `Metrics` | prefs |
@@ -640,7 +640,7 @@ Paths relative to `config/quickshell/src/`. This is the plan's map from the v0.6
 
 | Today | Target | Notes |
 |---|---|---|
-| `state/SurfaceState.qml` | `state/SurfaceState.qml` | phases + signals; `regionOf` built from `PopupManifest`; `scaleFor` → `theme`/`surface` (decision in #79) |
+| `state/SurfaceState.qml` | `state/SurfaceState.qml` | phases + signals; `regionOf` built from `PopupManifest`; `scaleFor` (stays in `state/`; #79 draws contents with a transform) |
 | `state/Popups.qml` | `state/Popups.qml` (facade), `state/Dialogs.qml` | page widths from page registries; confirm/battery state → `Dialogs`; OSD flags stay |
 | `state/IpcManager.qml` | `actions/IpcBridge.qml` + `app/ActionManifest.qml` | handlers from the registry; OSD hide timer → `features/osd` |
 | `state/ShellState.qml` | `state/ShellModes.qml` | submap → `KeybindService` via `Hypr`; provider file → `Hypr` |
@@ -973,7 +973,7 @@ The sub-issues of #111 were rewritten on 2026-11-13 to match these steps: #112, 
 
 | Item | Extension point | What it adds | Refactor needed |
 |---|---|---|---|
-| #78/#79–#84 content scaling (v0.8.0) | `Theme.space/font/radius/frame` × scale | per-area literal → token passes | none |
+| #78/#79–#84 content scaling (v0.8.0) | `Theme.frame` × scale for the frame; contents drawn with a `scale` transform per host | per-area literal → token passes | none |
 | #102/#103/#104 font set (v0.8.0) | `Theme.font` families | three family tokens, installer packages | none |
 | #23 layout picker (v0.9.0) | `BarWidgets` + `Prefs.barLayout` + `ConfigTabs` | the Layout & Behavior page | none |
 | #24 bar indicators | `TileSpec.indicator` | an indicator strip widget | none |
@@ -1008,7 +1008,7 @@ The sub-issues of #111 were rewritten on 2026-11-13 to match these steps: #112, 
 | **D4** | Golden-image tests in CI? | Yes, offscreen, before/after on the same renderer (§11). If they turn flaky on the CI runner, keep them as a local `tests/golden.sh` that each S-PR runs. |
 | **D5** | Keep `Popups` as the facade name? | Yes; it is used in ~50 places and reads well. `SurfaceState` stays the engine. |
 | **D6** | Bar layout pref in v0.7.0 (no UI yet)? | Yes, with today's order as the default: it makes the bar a registry consumer now, so #23 is UI only. |
-| **D7** | Scale mechanism for v0.8.0 (tokens × `localScale` vs a `scale` transform per content host) | Stays #79's spike, but v0.7.0 keeps `localScale` in one place (`surface/`) and contents receive it through one property, so either answer needs no refactor. |
+| **D7** | Scale mechanism for v0.8.0 (tokens × `localScale` vs a `scale` transform per content host) | Stays #79's spike, but v0.7.0 keeps `localScale` in one place (`surface/`) and contents receive it through one property, so either answer needs no refactor. **Decided in #79 (2026-12-14): a `scale` transform per content host.** Text loses 2–5 % edge contrast at 1.25–1.5 (not visible), against ~1 160 literals in 123 files for tokens × scale; images decode at `sourceSize` × scale. |
 
 ---
 
