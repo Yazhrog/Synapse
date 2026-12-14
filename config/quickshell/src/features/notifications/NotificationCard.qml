@@ -1,10 +1,15 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Notifications
+import qs.src.state
 import qs.src.theme
 // NotificationCard — one notification in NotificationList: urgency bar, app
 // icon (letter fallback), app name, summary, body, its actions and ✕.
 Item {
     id: card
+
+    // The scale this view is drawn at on its screen (the surface's transform)
+    readonly property real _pixelScale: SurfaceState.scaleFor(QsWindow.window?.screen ?? null)
 
     // notification is required — guard every access with ?. and ?? fallback
     required property var notification
@@ -65,8 +70,8 @@ Item {
                 fillMode:          Image.PreserveAspectFit
                 smooth:            true
                 visible:           status === Image.Ready
-                sourceSize.width:  32
-                sourceSize.height: 32
+                sourceSize.width:  Math.ceil(32 * card._pixelScale)
+                sourceSize.height: Math.ceil(32 * card._pixelScale)
             }
 
             // Letter fallback

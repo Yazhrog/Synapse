@@ -82,6 +82,7 @@ Everywhere: no relative import except a `.js` file next to the file, and no shel
     - `SurfaceBar`: the notch contents, laid out per zone by `BarZone`.
     - `SurfacePopupHost`: the popup loaders, their focus and `afterClose`.
     - `SurfaceTriggers`, `SurfaceClickShield`, `SurfaceInputMask`.
+    - `SurfaceRecOptions`: the screen-recording options under the center notch.
     - `SurfaceFullscreen`: over a real fullscreen window the frame hides unless it shows something.
   - The input mask covers only the visible frame, so clicks elsewhere reach apps.
 - **`surface/StrutWindow.qml`** — an invisible window that only reserves space along one edge. The bar's is at the top. At the default border width the sides and bottom reserve nothing and `gaps_out` keeps windows clear of the borders; a wider border (Config → Appearance) reserves the extra width there.
@@ -132,7 +133,8 @@ To run the dev checkout: `qs -p <checkout>/config/quickshell`. Keybinds (`qs ipc
     - `off` = 1, the default;
     - `auto` = screen height / 1080, clamped to 0.75–1.5;
     - or a fixed factor.
-    It's set in Config → Misc, and `SYNAPSE_SURFACE_SCALE` overrides it. Only frame and region sizes scale.
+    It's set in Config → Misc, and `SYNAPSE_SURFACE_SCALE` overrides it.
+  - **Adding a size** (#79): frame and region sizes are `Theme.frame` values × the surface's `localScale` (`surface.px(v)`), in screen pixels. Everything inside a content is written **at scale 1** (a token where one fits) and never multiplied: the host draws the content with `scale: localScale` (`SurfacePopupHost`, `BarZone`, the toast, the OSD, `SurfaceRecOptions`) in its rect divided by the scale. A size measured on a content and read back by the surface is multiplied by `localScale` there (`BarZone.scaledWidth`, `toastHeight`, the notifications list height). An `Image` with a `sourceSize` multiplies it by the scale it's drawn at, so it decodes sharp: a view reads `SurfaceState.scaleFor(QsWindow.window?.screen ?? null)`, a component takes it as a `pixelScale` input (`ToastCard`, `AppTile`).
   - `Popups` is the API the rest of the code uses: `open("dashboard")`, `close(...)` (a no-op if another popup replaced it), `toggle(...)`, `togglePage("dashboard", "stats")`, `closeAll()`.
     - `Popups.dashboardOpen` etc. are **read-only** views of `SurfaceState`; never assign them.
     - Per-page state (`dashboardPage`, `audioPage`, `networkPage`) lives here, wired through the spec's `pageProp` / `defaultPagePref`.

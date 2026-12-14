@@ -16,11 +16,11 @@ Item {
     property var widgets: []
 
     // DynamicSurface sizes the notches from these
-    readonly property real leftContentWidth:   leftContent.implicitWidth
+    readonly property real leftContentWidth:   leftContent.scaledWidth
     // The centre notch is as wide as its popup or its minimum width: its
     // widgets size themselves to it.
     readonly property real centerContentWidth: 0
-    readonly property real rightContentWidth:  rightContent.implicitWidth
+    readonly property real rightContentWidth:  rightContent.scaledWidth
 
     opacity: ShellModes.focusMode ? 0 : 1
     Behavior on opacity { NumberAnimation { duration: Theme.motion.slow; easing.type: Easing.InOutCubic } }
@@ -76,6 +76,7 @@ Item {
             widgets:    bar.widgets
             spacing:    6
             localScale: bar.surface.localScale
+            transformOrigin: Item.Right
             anchors.right:          parent.right
             anchors.verticalCenter: parent.verticalCenter
             anchors.rightMargin:    bar.surface.notchPadding

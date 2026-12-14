@@ -3,7 +3,8 @@ import QtQuick
 // FontTokens — Theme.font (ARCHITECTURE.md §5.12): families, the size scale
 // and weights, with today's values. Views still use literal sizes; they move
 // to these tokens in v0.8.0's per-area passes (decision D1), the families
-// with the font set (#104), the scale with content scaling (#79).
+// with the font set (#104). Sizes are at scale 1: the surface draws contents
+// with a transform (#79), so never multiply them in a view.
 //
 // Instantiated by Theme only.
 QtObject {

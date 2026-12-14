@@ -16,6 +16,8 @@ Item {
     signal dismissRequested()
     // Width of the countdown bar when full.
     property real barWidth: width
+    // Scale the card is drawn at (the host's transform): icons decode at it
+    property real pixelScale: 1
 
     implicitHeight: cardCol.implicitHeight
 
@@ -89,8 +91,8 @@ Item {
                     fillMode:          Image.PreserveAspectFit
                     smooth:            true
                     visible:           status === Image.Ready
-                    sourceSize.width:  16
-                    sourceSize.height: 16
+                    sourceSize.width:  Math.ceil(16 * root.pixelScale)
+                    sourceSize.height: Math.ceil(16 * root.pixelScale)
                 }
                 Rectangle {
                     anchors.fill: parent

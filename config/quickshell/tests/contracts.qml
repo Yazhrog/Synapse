@@ -46,7 +46,7 @@ ShellRoot {
 
     // What a spec's functions read from the DynamicSurface, at scale 1.
     readonly property var fakeSurface: ({
-        px: v => Math.round(v), borderWidth: 2, notchRadius: 16, notchHeight: 34,
+        px: v => Math.round(v), localScale: 1, borderWidth: 2, notchRadius: 16, notchHeight: 34,
         notchBottom: 34, cornerRadius: 12, framed: true, width: 1920, height: 1080
     })
 

@@ -14,6 +14,9 @@ import qs.src.theme
 Item {
     id: root
 
+    // The scale this view is drawn at on its screen (the surface's transform)
+    readonly property real _pixelScale: SurfaceState.scaleFor(QsWindow.window?.screen ?? null)
+
     // ── State ─────────────────────────────────────────────────────────────────
     readonly property var  apps:    AppsService.apps
     readonly property bool loading: AppsService.loading
@@ -226,6 +229,7 @@ Item {
                         width:    parent.width
                         app:      modelData
                         selected: isSel
+                        pixelScale: root._pixelScale
                         onHoverEntered: if (Date.now() - root._reorderedAt > 250) root.selIndex = index
                         onLaunched:     root.launch(modelData.exec)
                         onPinToggled:   root.togglePin(modelData.id)

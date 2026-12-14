@@ -79,10 +79,13 @@ PanelWindow {
 
     // ── Resolution scaling ───────────────────────────────────────────────────
     // Every frame and region size is a Theme.frame value times localScale, rounded
-    // to whole pixels (see SurfaceState.scaleFor; off by default, because the
-    // hosted contents aren't scaled yet).
+    // to whole pixels (see SurfaceState.scaleFor). Contents are written at
+    // scale 1 and drawn with `scale: localScale` by their host (#79): the bar
+    // zones, the toast, the OSD, the recording options and SurfacePopupHost.
     readonly property real localScale: SurfaceState.scaleFor(screen)
     function px(v) { return Math.round(v * localScale) }
+    // A screen-pixel size → the scale-1 size of a content drawn into it
+    function unscaled(v) { return Math.round(v / localScale) }
 
     // Bar style (Config → Appearance): frame, bar or pills. borderWidth is the
     // frame's border; there are no borders in bar, and in pills it's the gap
@@ -118,7 +121,7 @@ PanelWindow {
                                        && openRegion !== "rightCenter" && regions.quickFits
     readonly property int  quickWidth:  px(Theme.frame.osdWidth)
     readonly property int  sideHeight:  px(Theme.frame.sideRegionHeight)
-    readonly property real toastHeight: toastCard.implicitHeight
+    readonly property real toastHeight: Math.ceil(toastCard.implicitHeight * localScale)
 
     // ── Frame geometry (Regions.qml) ─────────────────────────────────────────
     readonly property real barLeftWidth:   bar.leftContentWidth
@@ -198,8 +201,11 @@ PanelWindow {
         onDismissRequested: ToastState.dismiss()
         x:        root.width - root.rWidth + root.px(14)
         y:        root.notchHeight + root.px(4)
-        width:    root.toastWidth - root.px(14) - root.borderWidth - root.notchPadding
+        width:    root.unscaled(root.toastWidth - root.px(14) - root.borderWidth - root.notchPadding)
         barWidth: width
+        pixelScale: root.localScale
+        scale:    root.localScale
+        transformOrigin: Item.TopLeft
         visible:  opacity > 0
         opacity:  root.toastShown ? 1 : 0
         Behavior on opacity { Fade {} }
@@ -222,8 +228,10 @@ PanelWindow {
             id:     osdLoader
             x:      root.px(8)
             y:      root.px(Theme.frame.osdTopPadding)
-            width:  root.quickWidth - root.px(16)
-            height: parent.height - root.px(Theme.frame.osdTopPadding)
+            width:  root.unscaled(root.quickWidth - root.px(16))
+            height: root.unscaled(parent.height - root.px(Theme.frame.osdTopPadding))
+            scale:  root.localScale
+            transformOrigin: Item.TopLeft
             sourceComponent: root.manifest ? root.manifest.osd : null
             Binding { target: osdLoader.item; property: "fastPoll"; value: root.quickShown; when: osdLoader.item !== null }
         }
@@ -246,23 +254,9 @@ PanelWindow {
     }
 
     // ── Screen-recording options (capture / audio), under the center notch ──
-    Loader {
+    SurfaceRecOptions {
         id: recOptions
-        // Hangs just under the bar, aligned with the button that opened it
-        // (like the other dropdowns), one pill gap below the notch.
-        x:       Math.min(ScreenRecService.popupTargetX, root.width - width - root.px(Theme.frame.pillGap))
-        y:       root.notchBottom + root.px(Theme.frame.pillGap)
-        width:   item ? item.implicitWidth : 0
-        height:  item ? item.implicitHeight : 0
-        visible: ScreenRecService.openStrip !== "" && ScreenRecService.popupTargetScreen === root.screenName
-        sourceComponent: root.manifest ? root.manifest.recordingOptions : null
-
-        HoverHandler {
-            onHoveredChanged: {
-                if (hovered) ScreenRecService.keepStripOpen()
-                else         ScreenRecService.scheduleStripClose()
-            }
-        }
+        surface: root
     }
 
     // ── Focus mode: the bar is a thin strip; tapping its centre opens the
