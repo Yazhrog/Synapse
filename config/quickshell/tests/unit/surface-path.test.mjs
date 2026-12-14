@@ -173,6 +173,31 @@ test("pills style: three floating capsules, cards for the other regions", () => 
     assert.ok(!/NaN|Infinity|undefined/.test(focusDash))
 })
 
+test("closed regions add nothing to the path", () => {
+    const closed = build(base)
+    assert.equal(build({ ...base, leftCenter: { depth: 0, height: 306 }, rightCenter: { depth: 0.5, height: 306 } }), closed)
+    assert.equal(build({ ...base, bottomCenter: { width: 980, height: 0 } }), closed)
+    assert.equal(build({ ...base, bottomCenter: { width: 0, height: 420 } }), closed)
+})
+
+// Live bar style at scale 1.25 (wallpaper open, side regions closed at their
+// full height): a closed side bump used to run 0.001 px inside the screen
+// edge, next to the outer loop, and Shape.CurveRenderer dropped the panel's
+// fill. No inner point may sit in that sliver.
+test("bar style: no sliver along the screen edges (closed side regions)", () => {
+    const d = build({ style: "bar", width: 1920, height: 1080, t: 0, r: 19, R: 21, notchBottom: 50,
+                      left: { width: 345, bottom: 50 }, center: { width: 375, bottom: 50 }, right: { width: 284, bottom: 50 },
+                      leftCenter: { depth: 0, height: 383 }, rightCenter: { depth: 0, height: 383 },
+                      bottomCenter: { width: 1225, height: 525 } })
+    // (The square corners are EPS arcs: points, not runs.)
+    const inner = loops(d)[1], inBand = x => (x > 0 && x < 0.5) || (x > 1919.5 && x < 1920)
+    for (let i = 1; i < inner.length; i++) {
+        const [x0, y0] = inner[i - 1], [x1, y1] = inner[i]
+        assert.ok(!(inBand(x0) && inBand(x1) && Math.abs(y1 - y0) > 1), `sliver x=${x0} y=${y0}..${y1}`)
+    }
+    assert.ok(filled(d, 960, 800), "wallpaper panel")
+})
+
 test("degenerate sizes return empty or valid path", () => {
     assert.equal(build({ ...base, width: 0 }), "")
     assert.ok(!/NaN/.test(build({ width: 800, height: 600 })))
