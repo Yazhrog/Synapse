@@ -23,7 +23,7 @@ Item {
     // ── Sliders Layout ────────────────────────────────────────────────
     Row {
         anchors.fill: parent
-        spacing: 8
+        spacing: Theme.space.md
 
         // Audio Slider
         ChannelColumn {
@@ -84,15 +84,15 @@ Item {
         Column {
             id: inner
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 12
+            spacing: Theme.space.lg
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text:           col.pctText
-                color:          col.muted ? Qt.rgba(1,1,1,0.25) : Theme.color.text
-                font.pixelSize: 13
+                color:          col.muted ? Theme.color.alpha(Theme.color.text, 0.25) : Theme.color.text
+                font.pixelSize: Theme.font.title
                 font.bold:      true
-                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
             }
 
             Item {
@@ -104,16 +104,16 @@ Item {
                     id: track
                     anchors.fill: parent
                     radius: width / 2
-                    color:  Qt.rgba(1,1,1,0.08)
+                    color:  Theme.color.fillHover
 
                     // Fill bar
                     Rectangle {
                         anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
                         height: Math.max(radius * 2, parent.height * col.value)
                         radius: parent.radius
-                        color:  col.muted ? Qt.rgba(1,1,1,0.15) : Theme.color.accent
-                        Behavior on color  { ColorAnimation  { duration: 150 } }
-                        Behavior on height { NumberAnimation { duration: 80; easing.type: Easing.OutCubic } }
+                        color:  col.muted ? Theme.color.alpha(Theme.color.text, 0.15) : Theme.color.accent
+                        Behavior on color  { ColorAnimation  { duration: Theme.motion.fast } }
+                        Behavior on height { NumberAnimation { duration: Theme.motion.instant; easing.type: Theme.motion.standard } }
                     }
 
                     // Thumb
@@ -123,12 +123,12 @@ Item {
                         width:  col.thumbD
                         height: width
                         radius: width / 2
-                        color:  col.muted ? Qt.rgba(1,1,1,0.3) : "#ffffff"
+                        color:  col.muted ? Theme.color.alpha(Theme.color.text, 0.3) : "#ffffff"
                         y: {
                             var travel = track.height - height
                             return Math.max(0, Math.min(travel, (1.0 - col.value) * travel))
                         }
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
                     }
 
                     // Drag to change value
@@ -162,22 +162,22 @@ Item {
                 height: 28
                 radius: Theme.radius.card
                 color:  col.muted
-                            ? Qt.rgba(Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b, 0.2)
-                            : Qt.rgba(1,1,1,0.06)
-                Behavior on color { ColorAnimation { duration: 150 } }
+                            ? Theme.color.alpha(Theme.color.accent, 0.2)
+                            : Theme.color.alpha(Theme.color.text, 0.06)
+                Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
 
                 Text {
                     anchors.centerIn: parent
                     text:           col.icon
-                    font.pixelSize: 14
-                    color:          col.muted ? Theme.color.accent : Qt.rgba(1,1,1,0.55)
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    font.pixelSize: Theme.font.heading
+                    color:          col.muted ? Theme.color.accent : Theme.color.alpha(Theme.color.text, 0.55)
+                    Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
                 }
 
                 Rectangle {
                     anchors.fill: parent; radius: parent.radius
-                    color: muteHov.hovered ? Qt.rgba(1,1,1,0.05) : "transparent"
-                    Behavior on color { ColorAnimation { duration: 100 } }
+                    color: muteHov.hovered ? Theme.color.surfaceRaised : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
                 }
                 HoverHandler { id: muteHov; cursorShape: Qt.PointingHandCursor }
                 MouseArea { anchors.fill: parent; onClicked: col.muteToggled()}
@@ -187,8 +187,8 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text:            col.label
-                color:           Qt.rgba(1,1,1,0.3)
-                font.pixelSize:  10
+                color:           Theme.color.alpha(Theme.color.text, 0.3)
+                font.pixelSize:  Theme.font.small
                 font.capitalization: Font.AllUppercase
                 font.letterSpacing: 1
                 elide:           Text.ElideRight

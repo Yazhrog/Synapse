@@ -7,7 +7,7 @@ Text {
     id: root
     signal clicked()
 
-    font.pixelSize: 16
+    font.pixelSize: Theme.font.heading
     color: _hov.hovered ? Theme.color.accent : Theme.color.text
     HoverHandler { id: _hov }
     MouseArea {

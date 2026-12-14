@@ -5,10 +5,10 @@ Text {
     id: clock
     text: ""
     color: clockHov.hovered ? Theme.color.accent : Theme.color.text
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
     font.bold: true
     anchors.verticalCenter: parent.verticalCenter
-    font.pixelSize: 16
+    font.pixelSize: Theme.font.heading
 
     property int formatMode: 0
     readonly property bool use24h: Prefs.data.use24HourClock

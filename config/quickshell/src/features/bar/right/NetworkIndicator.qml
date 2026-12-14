@@ -24,9 +24,9 @@ Item {
     }
 
     readonly property color _netColor: {
-        if (!WifiService.ethernet && WifiService.signal <= 0) return Qt.rgba(1,1,1,0.28)
-        if (WifiService.connectivity === "none")   return "#f87171"
-        if (WifiService.limited)                   return "#f5c47a"
+        if (!WifiService.ethernet && WifiService.signal <= 0) return Theme.color.alpha(Theme.color.text, 0.28)
+        if (WifiService.connectivity === "none")   return Theme.color.danger
+        if (WifiService.limited)                   return Theme.color.warning
         return hov.hovered ? Theme.color.accent : Theme.color.text
     }
 
@@ -34,8 +34,8 @@ Item {
     property real _vpnOpacity: 1.0
     SequentialAnimation on _vpnOpacity {
         running: VpnService.connecting; loops: Animation.Infinite
-        NumberAnimation { to: 0.20; duration: 500; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1.0;  duration: 500; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 0.20; duration: Theme.motion.slow; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 1.0;  duration: Theme.motion.slow; easing.type: Easing.InOutSine }
     }
     Connections {
         target: VpnService
@@ -49,16 +49,16 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 4
+        spacing: Theme.space.xs
 
         // WiFi/ethernet icon — opens to wifi tab
         Text {
             id: netIcon
             text:           root._netIcon
             color:          root._netColor
-            font.pixelSize: 16
+            font.pixelSize: Theme.font.heading
             anchors.verticalCenter: parent.verticalCenter
-            Behavior on color { ColorAnimation { duration: 200 } }
+            Behavior on color { ColorAnimation { duration: Theme.motion.normal } }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
@@ -73,12 +73,12 @@ Item {
         Text {
             visible:        VpnService.active || VpnService.connecting
             text:           VpnService.connecting ? "󱦚" : "󰦝"
-            font.pixelSize: 14
+            font.pixelSize: Theme.font.heading
             anchors.verticalCenter: parent.verticalCenter
             opacity:        root._vpnOpacity
-            color: VpnService.active ? Theme.color.accent : Qt.rgba(Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b, 0.70)
-            Behavior on color   { ColorAnimation  { duration: 200 } }
-            Behavior on opacity { NumberAnimation { duration: 80  } }
+            color: VpnService.active ? Theme.color.accent : Theme.color.alpha(Theme.color.accent, 0.70)
+            Behavior on color   { ColorAnimation  { duration: Theme.motion.normal } }
+            Behavior on opacity { Fade {} }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
@@ -93,10 +93,10 @@ Item {
         Text {
             visible:        BluetoothService.powered
             text:           BluetoothService.connected ? "󰂱" : "󰂯"
-            font.pixelSize: 14
+            font.pixelSize: Theme.font.heading
             anchors.verticalCenter: parent.verticalCenter
-            color: BluetoothService.connected ? (hov.hovered ? Theme.color.accent : Theme.color.text) : Qt.rgba(1,1,1,0.32)
-            Behavior on color { ColorAnimation { duration: 200 } }
+            color: BluetoothService.connected ? (hov.hovered ? Theme.color.accent : Theme.color.text) : Theme.color.alpha(Theme.color.text, 0.32)
+            Behavior on color { ColorAnimation { duration: Theme.motion.normal } }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
@@ -111,10 +111,10 @@ Item {
         Text {
             visible:        HotspotService.on
             text:           "󰀂"
-            font.pixelSize: 14
+            font.pixelSize: Theme.font.heading
             anchors.verticalCenter: parent.verticalCenter
             color:          Theme.color.accent
-            Behavior on color { ColorAnimation { duration: 200 } }
+            Behavior on color { ColorAnimation { duration: Theme.motion.normal } }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor

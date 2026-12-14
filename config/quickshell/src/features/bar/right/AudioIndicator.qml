@@ -32,15 +32,15 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 3
+        spacing: Theme.space.xs
 
         Text {
             id: iconText
             text:           root.icon
             color:          hov.hovered ? Theme.color.accent : Theme.color.text
-            font.pixelSize: 18
+            font.pixelSize: Theme.font.heading
             anchors.verticalCenter: parent.verticalCenter
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
         }
 
         Item {
@@ -50,15 +50,15 @@ Item {
             implicitHeight: pctText.implicitHeight
             clip: true
             anchors.verticalCenter: parent.verticalCenter
-            Behavior on implicitWidth { NumberAnimation { duration: Theme.motion.slow; easing.type: Easing.InOutCubic } }
+            Behavior on implicitWidth { NumberAnimation { duration: Theme.motion.slow; easing.type: Theme.motion.emphasized } }
         
             Text {
                 id: pctText
                 text:           root.pct + "%"
                 color:          hov.hovered ? Theme.color.accent : Theme.color.text
-                font.pixelSize: 12
+                font.pixelSize: Theme.font.bodyLarge
                 anchors.verticalCenter: parent.verticalCenter
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
             }
         }
     }

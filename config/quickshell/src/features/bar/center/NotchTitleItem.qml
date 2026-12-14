@@ -6,7 +6,7 @@ import qs.src.theme
 Text {
     text:  ActiveWindowService.title
     color: Theme.color.text
-    font.pixelSize: 13
+    font.pixelSize: Theme.font.title
     verticalAlignment:   Text.AlignVCenter
     horizontalAlignment: Text.AlignHCenter
     elide: Text.ElideRight

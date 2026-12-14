@@ -29,13 +29,13 @@ Item {
             bottomMargin: -10
         }
         height:  3
-        radius:  2
+        radius:  Theme.radius.sm
         opacity: 0.8
         color: {
             if (!root.notification) return "#ABB2BF"
             switch (root.notification.urgency) {
-                case NotificationUrgency.Critical: return "#e06c75"
-                case NotificationUrgency.Low:      return Qt.rgba(1,1,1,0.25)
+                case NotificationUrgency.Critical: return Theme.color.danger
+                case NotificationUrgency.Low:      return Theme.color.alpha(Theme.color.text, 0.25)
                 default:                           return "#ABB2BF"
             }
         }
@@ -66,13 +66,13 @@ Item {
     Column {
         id: cardCol
         width:   parent.width
-        spacing: 2
-        bottomPadding: 10
+        spacing: Theme.space.xxs
+        bottomPadding: Theme.space.lg
 
         Row {
             width:   parent.width
             height:  40
-            spacing: 8
+            spacing: Theme.space.md
 
             Item {
                 width:  16
@@ -97,13 +97,13 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius:       width / 2
-                    color:        Qt.rgba(1,1,1,0.1)
+                    color:        Theme.color.alpha(Theme.color.text, 0.1)
                     visible:      toastIcon.status !== Image.Ready
                     Text {
                         anchors.centerIn: parent
                         text:           (root.notification?.appName ?? "?").charAt(0).toUpperCase()
                         color:          Theme.color.text
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.font.caption
                         font.bold:      true
                     }
                 }
@@ -114,7 +114,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text:                   root.notification?.appName ?? ""
                 color:                  Theme.color.textMuted
-                font.pixelSize:         11
+                font.pixelSize:         Theme.font.body
                 elide:                  Text.ElideRight
             }
 
@@ -125,14 +125,14 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius:       width / 2
-                    color:        xHover.hovered ? Qt.rgba(1,1,1,0.12) : "transparent"
-                    Behavior on color { ColorAnimation { duration: 100 } }
+                    color:        xHover.hovered ? Theme.color.fillPressed : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
                 }
                 Text {
                     anchors.centerIn: parent
                     text:             "✕"
                     color:            Theme.color.textMuted
-                    font.pixelSize:   9
+                    font.pixelSize:   Theme.font.caption
                 }
                 HoverHandler { id: xHover }
                 TapHandler   { onTapped: root.dismissRequested() }
@@ -143,7 +143,7 @@ Item {
             width:            parent.width
             text:             root.notification?.summary ?? ""
             color:            Theme.color.text
-            font.pixelSize:   13
+            font.pixelSize:   Theme.font.title
             font.bold:        true
             wrapMode:         Text.WordWrap
             maximumLineCount: 2
@@ -155,7 +155,7 @@ Item {
             width:            parent.width
             text:             root.notification?.body ?? ""
             color:            Theme.color.textMuted
-            font.pixelSize:   12
+            font.pixelSize:   Theme.font.bodyLarge
             wrapMode:         Text.WordWrap
             maximumLineCount: 2
             elide:            Text.ElideRight
@@ -164,8 +164,8 @@ Item {
         }
 
         Row {
-            spacing:    6
-            topPadding: 2
+            spacing:    Theme.space.sm
+            topPadding: Theme.space.xxs
             visible:    (root.notification?.actions?.length ?? 0) > 0
 
             Repeater {
@@ -176,16 +176,16 @@ Item {
                     height: 24
                     Rectangle {
                         anchors.fill: parent
-                        radius:       4
-                        color:        actHover.hovered ? Qt.rgba(1,1,1,0.18) : Qt.rgba(1,1,1,0.08)
-                        Behavior on color { ColorAnimation { duration: 100 } }
+                        radius:       Theme.radius.sm
+                        color:        actHover.hovered ? Theme.color.alpha(Theme.color.text, 0.18) : Theme.color.fillHover
+                        Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
                     }
                     Text {
                         id:               actionLbl
                         anchors.centerIn: parent
                         text:             modelData?.text ?? ""
                         color:            Theme.color.text
-                        font.pixelSize:   11
+                        font.pixelSize:   Theme.font.body
                     }
                     HoverHandler { id: actHover }
                     TapHandler {

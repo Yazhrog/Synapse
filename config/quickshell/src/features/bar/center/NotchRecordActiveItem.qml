@@ -9,21 +9,21 @@ Item {
     Row {
         anchors {
             left:           parent.left
-            leftMargin:    10
+            leftMargin:    Theme.space.lg
             verticalCenter: parent.verticalCenter
         }
-        spacing: 7
+        spacing: Theme.space.md
 
         // Pulsing red dot
         Rectangle {
-            width:  8; height: 8; radius: 4
-            color:  "#ff4444"
+            width:  8; height: 8; radius: Theme.radius.sm
+            color:  Theme.color.danger
             anchors.verticalCenter: parent.verticalCenter
             SequentialAnimation on opacity {
                 running: ScreenRecService.recording
                 loops:   Animation.Infinite
-                NumberAnimation { to: 0.25; duration: 600; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0;  duration: 600; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.25; duration: Theme.motion.slow; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1.0;  duration: Theme.motion.slow; easing.type: Easing.InOutSine }
             }
         }
 
@@ -31,8 +31,8 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text:           ScreenRecService.elapsedDisplay
-            font.pixelSize: 13; font.weight: Font.Bold
-            font.family:    "JetBrainsMono Nerd Font"
+            font.pixelSize: Theme.font.title; font.weight: Theme.font.bold
+            font.family:    Theme.font.icon
             color:          Theme.color.text
         }
     }
@@ -54,7 +54,7 @@ Item {
     Row {
         anchors {
             right:          parent.right
-            rightMargin:    10
+            rightMargin:    Theme.space.lg
             verticalCenter: parent.verticalCenter
         }
         spacing: Theme.radius.notch / 2
@@ -62,19 +62,19 @@ Item {
         // Discard button
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: 22; height: 22; radius: 5
+            width: 22; height: 22; radius: Theme.radius.md
             color: recDiscardH.hovered
-            ? Qt.rgba(1, 1, 1, 0.12)
-            : Qt.rgba(1, 1, 1, 0.05)
-            Behavior on color { ColorAnimation { duration: 100 } }
+            ? Theme.color.fillPressed
+            : Theme.color.surfaceRaised
+            Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
             Text {
                 anchors.centerIn: parent
                 text:           "󰩺"
-                font.pixelSize: 11
+                font.pixelSize: Theme.font.body
                 color:          recDiscardH.hovered
                 ? Qt.rgba(1, 0.4, 0.4, 1.0)
-                : Qt.rgba(1, 1, 1, 0.4)
-                Behavior on color { ColorAnimation { duration: 100 } }
+                : Theme.color.alpha(Theme.color.text, 0.4)
+                Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
             }
             HoverHandler { id: recDiscardH }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ScreenRecService.discardRecording() }
@@ -83,15 +83,15 @@ Item {
         // Stop button
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: 22; height: 22; radius: 5
+            width: 22; height: 22; radius: Theme.radius.md
             color: recStopH.hovered
             ? Qt.rgba(0.9, 0.2, 0.2, 0.55)
             : Qt.rgba(0.8, 0.1, 0.1, 0.32)
-            Behavior on color { ColorAnimation { duration: 100 } }
+            Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
             Text {
                 anchors.centerIn: parent
                 text:           "⏹"
-                font.pixelSize: 10
+                font.pixelSize: Theme.font.small
                 color:          "#ff9999"
             }
             HoverHandler { id: recStopH }

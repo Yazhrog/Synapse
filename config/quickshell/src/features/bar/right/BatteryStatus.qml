@@ -52,9 +52,9 @@ Item {
     readonly property color iconColor: {
         if (full)      return Theme.color.accent
         if (charging)  return Theme.color.accent
-        if (pct <= 5)  return "#ff4444"
+        if (pct <= 5)  return Theme.color.danger
         if (pct <= 10) return "#ff6b00"
-        if (pct <= 20) return "#ffcc00"
+        if (pct <= 20) return Theme.color.warning
         if (pct <= 30) return "#ff9900"
         return Theme.color.text
     }
@@ -62,14 +62,14 @@ Item {
     // ── Display ───────────────────────────────────────────────────────────────
     Row {
         id: statusRow
-        spacing: 4
+        spacing: Theme.space.xs
         anchors.centerIn: parent
 
         Text {
             id: iconText
             text:                   root.icon
             color:                  root.iconColor
-            font.pixelSize:         16
+            font.pixelSize:         Theme.font.heading
             anchors.verticalCenter: parent.verticalCenter
 
             // Pulse when critically low and discharging
@@ -77,8 +77,8 @@ Item {
                 id: pulseAnim
                 running:  root.pct <= 10 && !root.charging
                 loops:    Animation.Infinite
-                NumberAnimation { to: 0.2; duration: 600; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.2; duration: Theme.motion.slow; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1.0; duration: Theme.motion.slow; easing.type: Easing.InOutSine }
             }
 
             // Snap back when animation stops
@@ -97,15 +97,15 @@ Item {
             implicitHeight: pctText.implicitHeight
             clip: true
             anchors.verticalCenter: parent.verticalCenter
-            Behavior on implicitWidth { NumberAnimation { duration: Theme.motion.slow; easing.type: Easing.InOutCubic } }
+            Behavior on implicitWidth { NumberAnimation { duration: Theme.motion.slow; easing.type: Theme.motion.emphasized } }
 
             Text {
                 id: pctText
                 text:           root.pct + "%"
                 color:          hov.hovered ? Theme.color.accent : Theme.color.text
-                font.pixelSize: 12
+                font.pixelSize: Theme.font.bodyLarge
                 anchors.verticalCenter: parent.verticalCenter
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
             }
         }
     }

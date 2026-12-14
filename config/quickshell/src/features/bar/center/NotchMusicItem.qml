@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import qs.src.services.media
+import qs.src.state
 import qs.src.theme
 // NotchMusicItem — the player's round cover art (or ♪) and the cava bars.
 
@@ -12,6 +14,12 @@ Item {
     readonly property int artSize: 20
     readonly property int artPad:  7
 
+    // The scale the bar is drawn at (the surface's transform): the round
+    // mask and the masked art render their layers at it, or they'd be
+    // rendered at scale 1 and enlarged (soft edge).
+    readonly property real _pixelScale: SurfaceState.scaleFor(QsWindow.window?.screen ?? null)
+    readonly property size _layerSize: Qt.size(Math.ceil(artSize * _pixelScale), Math.ceil(artSize * _pixelScale))
+
     Item {
         x: root.artPad
         anchors.verticalCenter: parent.verticalCenter
@@ -21,11 +29,11 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius:       width / 2
-            color:        Qt.rgba(Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b, 0.18)
-            border.color: Qt.rgba(Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b, 0.38)
+            color:        Theme.color.alpha(Theme.color.accent, 0.18)
+            border.color: Theme.color.alpha(Theme.color.accent, 0.38)
             border.width: 1
             visible:      root.artUrl === ""
-            Text { anchors.centerIn: parent; text: "♪"; font.pixelSize: 9; color: Theme.color.accent }
+            Text { anchors.centerIn: parent; text: "♪"; font.pixelSize: Theme.font.caption; color: Theme.color.accent }
         }
 
         Rectangle {
@@ -34,6 +42,7 @@ Item {
             radius:        width / 2
             visible:       false
             layer.enabled: true
+            layer.textureSize: root._layerSize
         }
 
         Image {
@@ -44,6 +53,7 @@ Item {
             cache:        true
             visible:      root.artUrl !== ""
             layer.enabled: true
+            layer.textureSize: root._layerSize
             layer.effect: MultiEffect {
                 maskEnabled:      true
                 maskSource:       artMask
@@ -58,7 +68,7 @@ Item {
         visible: CavaService.enabled
         anchors {
             left: parent.left; leftMargin: root.artPad + root.artSize + 5
-            right: parent.right; rightMargin: 5
+            right: parent.right; rightMargin: Theme.space.sm
             top: parent.top; bottom: parent.bottom
         }
         bars:       CavaService.bars
