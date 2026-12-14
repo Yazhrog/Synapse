@@ -40,6 +40,9 @@
 //          side and bottom regions. No flares, no borders.
 
 const EPS = 0.001
+// Smallest region (px, depth and extent) drawn as a bump; below it the region
+// is closed and adds nothing to the path.
+const MIN_OPEN = 1
 
 function _num(v, d) { return (typeof v === "number" && isFinite(v)) ? v : d }
 
@@ -96,11 +99,18 @@ function build(geo) {
     const Rr = square ? EPS : Math.max(EPS, Math.min(Rm, (H - rh - t) / 2))
     const Rc = square ? EPS : Math.max(EPS, Math.min(Rm, (H - h - t) / 2))
 
+    // A closed region (under 1 px deep or tall) adds nothing to the path. A
+    // bump of near-zero depth would be a sliver along the edge (EPS wide but
+    // the region's full height); with t = 0 (bar style) it lies on the
+    // screen edge, right next to the outer loop, and Shape.CurveRenderer then
+    // drops the fill of other regions at some sizes (the wallpaper panel at
+    // scale 1.25 drew no background).
     const side = region => {
         const g = geo[region] || {}
         const D  = Math.max(EPS, _num(g.depth, 0))
         const Hb = Math.max(2 * EPS, _num(g.height, 0))
         return {
+            open: _num(g.depth, 0) >= MIN_OPEN && _num(g.height, 0) >= MIN_OPEN,
             D, Hb,
             F: Math.max(EPS / 2, Math.min(Rm, D / 2)),           // flares into the border
             C: Math.max(EPS / 2, Math.min(Rm, D / 2, Hb / 2)),   // convex corners
@@ -122,14 +132,16 @@ function build(geo) {
     const inner = _loop(t, H - t - Rc)
 
     // Left border with the left-center bump.
-    _line(inner, t, lc.bot + lc.F)
-    _arc(inner, t + lc.F, lc.bot, lc.F, true)
-    _line(inner, t + lc.D - lc.C, lc.bot)
-    _arc(inner, t + lc.D, lc.bot - lc.C, lc.C, false)
-    _line(inner, t + lc.D, lc.top + lc.C)
-    _arc(inner, t + lc.D - lc.C, lc.top, lc.C, false)
-    _line(inner, t + lc.F, lc.top)
-    _arc(inner, t, lc.top - lc.F, lc.F, true)
+    if (lc.open) {
+        _line(inner, t, lc.bot + lc.F)
+        _arc(inner, t + lc.F, lc.bot, lc.F, true)
+        _line(inner, t + lc.D - lc.C, lc.bot)
+        _arc(inner, t + lc.D, lc.bot - lc.C, lc.C, false)
+        _line(inner, t + lc.D, lc.top + lc.C)
+        _arc(inner, t + lc.D - lc.C, lc.top, lc.C, false)
+        _line(inner, t + lc.F, lc.top)
+        _arc(inner, t, lc.top - lc.F, lc.F, true)
+    }
 
     if (bar) {
         _barTop(inner, { t, h, W, r: _num(geo.r, 0), cS, cE, ch, rS, rh, Rl, Rr })
@@ -163,14 +175,16 @@ function build(geo) {
 
     // Right border with the right-center bump.
     const rcX = W - t - rc.D
-    _line(inner, W - t, rc.top - rc.F)
-    _arc(inner, W - t - rc.F, rc.top, rc.F, true)
-    _line(inner, rcX + rc.C, rc.top)
-    _arc(inner, rcX, rc.top + rc.C, rc.C, false)
-    _line(inner, rcX, rc.bot - rc.C)
-    _arc(inner, rcX + rc.C, rc.bot, rc.C, false)
-    _line(inner, W - t - rc.F, rc.bot)
-    _arc(inner, W - t, rc.bot + rc.F, rc.F, true)
+    if (rc.open) {
+        _line(inner, W - t, rc.top - rc.F)
+        _arc(inner, W - t - rc.F, rc.top, rc.F, true)
+        _line(inner, rcX + rc.C, rc.top)
+        _arc(inner, rcX, rc.top + rc.C, rc.C, false)
+        _line(inner, rcX, rc.bot - rc.C)
+        _arc(inner, rcX + rc.C, rc.bot, rc.C, false)
+        _line(inner, W - t - rc.F, rc.bot)
+        _arc(inner, W - t, rc.bot + rc.F, rc.F, true)
+    }
 
     // Bottom-right corner, or the bottom-right panel (clipboard) growing out of
     // it. Below 2 corner radii (and 1 px) in either direction the panel isn't
@@ -202,14 +216,16 @@ function build(geo) {
     const bcF  = Math.max(EPS / 2, Math.min(_num(geo.r, 0), bcD / 2))
     const bcC  = Math.max(EPS / 2, Math.min(Rm, bcD / 2, bcW / 2))
     const bcL  = W / 2 - bcW / 2, bcR = W / 2 + bcW / 2, bcT = H - t - bcD
-    _line(inner, bcR + bcF, H - t)
-    _arc(inner, bcR, H - t - bcF, bcF, true)
-    _line(inner, bcR, bcT + bcC)
-    _arc(inner, bcR - bcC, bcT, bcC, false)
-    _line(inner, bcL + bcC, bcT)
-    _arc(inner, bcL, bcT + bcC, bcC, false)
-    _line(inner, bcL, H - t - bcF)
-    _arc(inner, bcL - bcF, H - t, bcF, true)
+    if (_num(bc.height, 0) >= MIN_OPEN && _num(bc.width, 0) >= MIN_OPEN) {
+        _line(inner, bcR + bcF, H - t)
+        _arc(inner, bcR, H - t - bcF, bcF, true)
+        _line(inner, bcR, bcT + bcC)
+        _arc(inner, bcR - bcC, bcT, bcC, false)
+        _line(inner, bcL + bcC, bcT)
+        _arc(inner, bcL, bcT + bcC, bcC, false)
+        _line(inner, bcL, H - t - bcF)
+        _arc(inner, bcL - bcF, H - t, bcF, true)
+    }
 
     _line(inner, t + Rc, H - t)
     _arc(inner, t, H - t - Rc, Rc, true)
