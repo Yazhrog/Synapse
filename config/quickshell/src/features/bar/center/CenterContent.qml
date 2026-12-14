@@ -12,9 +12,6 @@ import qs.src.theme
 // requestScroll(force).
 
 Item {
-	// Set by the Dynamic Surface host (#39); contents adopt it progressively.
-	property real localScale: 1.0
-
 	id: root
 
 	width:  Theme.frame.cNotchMinWidth
@@ -91,7 +88,7 @@ Item {
 
 		opacity: Popups.dashboardOpen ? 0 : 1
 		visible: opacity > 0
-		Behavior on opacity { NumberAnimation { duration: 150 } }
+		Behavior on opacity { Fade {} }
 
 		WheelHandler {
 			acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -116,13 +113,13 @@ Item {
 			id: statusList
 			anchors.fill: parent
 			orientation:  ListView.Vertical
-			spacing:      15
+			spacing:      Theme.space.xl
 			clip:         true
 			snapMode:     ListView.SnapOneItem
 			interactive:  false
 
 			Behavior on contentY {
-				NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+				NumberAnimation { duration: Theme.motion.slow; easing.type: Theme.motion.standard }
 			}
 
 			model: root._items

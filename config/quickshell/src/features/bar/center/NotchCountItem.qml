@@ -21,29 +21,29 @@ Item {
     Text {
         anchors { left: parent.left; leftMargin: root.fw; verticalCenter: parent.verticalCenter }
         text:           root.glyph
-        font.pixelSize: 16
+        font.pixelSize: Theme.font.heading
         color:          root.urgent ? "#ff5555" : Theme.color.accent
-        Behavior on color { ColorAnimation { duration: 200 } }
+        Behavior on color { ColorAnimation { duration: Theme.motion.normal } }
     }
 
     Text {
         id: timeText
-        anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: Theme.space.md; right: parent.right; rightMargin: Theme.space.md; verticalCenter: parent.verticalCenter }
         text:           root.display
-        font.pixelSize: 15
-        font.weight:    Font.Bold
-        font.family:    "JetBrainsMono Nerd Font"
+        font.pixelSize: Theme.font.heading
+        font.weight:    Theme.font.bold
+        font.family:    Theme.font.icon
         horizontalAlignment: Text.AlignHCenter
         color:          root.urgent ? "#ff5555" : Theme.color.text
-        Behavior on color { ColorAnimation { duration: 200 } }
+        Behavior on color { ColorAnimation { duration: Theme.motion.normal } }
 
         // Blink while urgent — 1 → 0.25 → 1
         SequentialAnimation on opacity {
             id: blink
             running: root.urgent
             loops:   Animation.Infinite
-            NumberAnimation { to: 0.25; duration: 500; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1.0;  duration: 500; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 0.25; duration: Theme.motion.slow; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1.0;  duration: Theme.motion.slow; easing.type: Easing.InOutSine }
         }
         // Snap back to full opacity when the blink stops
         Connections {

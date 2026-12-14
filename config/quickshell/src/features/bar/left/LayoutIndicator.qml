@@ -1,4 +1,5 @@
 import QtQuick
+import qs.src.theme
 import Quickshell
 import qs.src.services.desktop
 // ─── LayoutIndicator ────────────────────────────────────────────────────────
@@ -45,11 +46,11 @@ Item {
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: 6
-        color: mouseArea.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+        radius: Theme.radius.md
+        color: mouseArea.containsMouse ? Theme.color.fillHover : "transparent"
 
         Behavior on color {
-            ColorAnimation { duration: 120 }
+            ColorAnimation { duration: Theme.motion.fast }
         }
 
         MouseArea {
@@ -71,8 +72,8 @@ Item {
             id: icon
             anchors.centerIn: parent
             text: root.currentLayout !== "" ? layoutSymbol(root.currentLayout) : "…"
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 14
+            font.family: Theme.font.icon
+            font.pixelSize: Theme.font.heading
             color: "#cdd6f4"
 
             // Brief scale-pop on symbol change
@@ -80,13 +81,13 @@ Item {
                 SequentialAnimation {
                     NumberAnimation {
                         target: icon; property: "scale"
-                        to: 0.6; duration: 80
+                        to: 0.6; duration: Theme.motion.instant
                         easing.type: Easing.InQuad
                     }
                     NumberAnimation {
                         target: icon; property: "scale"
-                        to: 1.0; duration: 120
-                        easing.type: Easing.OutBack
+                        to: 1.0; duration: Theme.motion.fast
+                        easing.type: Theme.motion.overshoot
                     }
                 }
             }

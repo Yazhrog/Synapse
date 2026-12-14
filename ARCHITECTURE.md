@@ -460,7 +460,7 @@ A strategy is a small QML object chosen by a pref, so adding an implementation n
 | `Easing.OutCubic` / `InOutCubic` / `OutBack` | `Theme.motion.standard` / `emphasized` / `overshoot` |
 | `NumberAnimation { duration; easing }` | `Anim { … }`; an opacity cross-fade `Fade {}` |
 
-Sizes in between (14, 130 ms, 10 px gaps…) snap to the nearest token in the pass, where a reviewer looks at the result.
+Sizes in between (14, 130 ms, 10 px gaps…) snap to the nearest token in the pass, where a reviewer looks at the result. This includes icon glyph sizes, the bar clock and loop durations (blinks, pulses): there are no extra tokens for them. A value exactly between two tokens rounds **up** (14 px → `heading` 15, 5 px → `sm` 6, 10 px → `lg` 12), so nothing gets smaller on a tie. Durations 100–160 ms are `fast`. A `property` that only happens to be called `duration` (a toast's display time) is not motion and stays.
 
 ### 5.13 Composition root
 

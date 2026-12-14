@@ -33,9 +33,9 @@ Item {
                     height: Math.max(2, _amp * root._maxH * 2)
                     radius: width / 2
                     color:  root.muted
-                            ? Qt.rgba(1, 1, 1, 0.10)
+                            ? Theme.color.alpha(Theme.color.text, 0.10)
                             : Qt.rgba(root.tint.r, root.tint.g, root.tint.b, root.minAlpha + _amp * (1 - root.minAlpha))
-                    Behavior on height { NumberAnimation { duration: 50; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: Theme.motion.instant; easing.type: Theme.motion.standard } }
                 }
             }
         }

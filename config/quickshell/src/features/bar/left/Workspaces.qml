@@ -109,8 +109,8 @@ Rectangle {
         scale:   root.isScratchpad ? 0.8 : 1
         visible: opacity > 0 
 
-        Behavior on opacity { NumberAnimation { duration: 200 } }
-        Behavior on scale   { NumberAnimation { duration: 200 } }
+        Behavior on opacity { Fade {} }
+        Behavior on scale   { NumberAnimation { duration: Theme.motion.normal } }
 
         Repeater {
             model: 10 
@@ -134,8 +134,8 @@ Rectangle {
                     return Theme.color.wsEmpty
                 }
 
-                Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                Behavior on color { ColorAnimation { duration: 200 } }
+                Behavior on width { NumberAnimation { duration: Theme.motion.normal; easing.type: Theme.motion.overshoot } }
+                Behavior on color { ColorAnimation { duration: Theme.motion.normal } }
 
                 // --- Urgent pulse ---
                 SequentialAnimation {
@@ -146,14 +146,14 @@ Rectangle {
                         target:   dot
                         property: "scale"
                         to:       1.35
-                        duration: 400
+                        duration: Theme.motion.slow
                         easing.type: Easing.InOutSine
                     }
                     NumberAnimation {
                         target:   dot
                         property: "scale"
                         to:       1.0
-                        duration: 400
+                        duration: Theme.motion.slow
                         easing.type: Easing.InOutSine
                     }
                 }
@@ -185,13 +185,13 @@ Rectangle {
         visible: opacity > 0
         opacity: root.isScratchpad ? 1 : 0
         
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { Fade {} }
         
         Text {
             anchors.centerIn: parent
             text: "" 
             color: "#FFFFFF"
-            font.pixelSize: 14
+            font.pixelSize: Theme.font.heading
         }
         
         MouseArea {

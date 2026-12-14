@@ -25,37 +25,37 @@ Item {
         anchors.fill: parent
         radius:       height / 2
         color: root.open
-            ? Qt.rgba(Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b, 0.15)
-            : hov.hovered ? Qt.rgba(1,1,1,0.08) : Qt.rgba(1,1,1,0.04)
+            ? Theme.color.alpha(Theme.color.accent, 0.15)
+            : hov.hovered ? Theme.color.fillHover : Theme.color.fillSubtle
         border.color: root.open
-            ? Qt.rgba(Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b, 0.3)
-            : Qt.rgba(1,1,1,0.1)
+            ? Theme.color.alpha(Theme.color.accent, 0.3)
+            : Theme.color.alpha(Theme.color.text, 0.1)
         border.width: 1
-        Behavior on color        { ColorAnimation { duration: 100 } }
-        Behavior on border.color { ColorAnimation { duration: 100 } }
+        Behavior on color        { ColorAnimation { duration: Theme.motion.fast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.motion.fast } }
     }
 
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 5
+        spacing: Theme.space.sm
         Text {
             text: root.icon
             font.pixelSize: root.tintIcon ? 13 : 12
-            color: root.open ? Theme.color.accent : Qt.rgba(1,1,1,0.7)
+            color: root.open ? Theme.color.accent : Theme.color.alpha(Theme.color.text, 0.7)
             anchors.verticalCenter: parent.verticalCenter
-            Behavior on color { ColorAnimation { duration: 100 } }
+            Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
         }
         Text {
             text: root.label
-            font.pixelSize: 11
-            color: root.open ? Theme.color.accent : Qt.rgba(1,1,1,0.7)
+            font.pixelSize: Theme.font.body
+            color: root.open ? Theme.color.accent : Theme.color.alpha(Theme.color.text, 0.7)
             anchors.verticalCenter: parent.verticalCenter
-            Behavior on color { ColorAnimation { duration: 100 } }
+            Behavior on color { ColorAnimation { duration: Theme.motion.fast } }
         }
         Text {
-            text: "▾"; font.pixelSize: 8
-            color: Qt.rgba(1,1,1,0.35)
+            text: "▾"; font.pixelSize: Theme.font.caption
+            color: Theme.color.alpha(Theme.color.text, 0.35)
             anchors.verticalCenter: parent.verticalCenter
         }
     }

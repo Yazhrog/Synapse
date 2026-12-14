@@ -21,8 +21,8 @@ RowLayout {
         Layout.preferredWidth: isOpen ? implicitWidth : 0
         clip: true
 
-        Behavior on opacity { NumberAnimation { duration: Theme.motion.slow; easing.type: Easing.OutCubic } }
-        Behavior on Layout.preferredWidth { NumberAnimation { duration: Theme.motion.slow; easing.type: Easing.OutCubic } }
+        Behavior on opacity { Fade {} }
+        Behavior on Layout.preferredWidth { NumberAnimation { duration: Theme.motion.slow; easing.type: Theme.motion.standard } }
 
         Repeater {
             model: SystemTray.items
@@ -31,8 +31,8 @@ RowLayout {
                 // UX: Larger 28x28 hit-box makes it easier to click than a 16x16 icon
                 width: 26
                 height: 26
-                radius: 6
-                color: trayMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent" // Subtle hover effect
+                radius: Theme.radius.md
+                color: trayMouse.containsMouse ? Theme.color.alpha(Theme.color.text, 0.1) : "transparent" // Subtle hover effect
                 
                 Image {
                     width: 16
